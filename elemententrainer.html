@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Elemententrainer</title>
+<meta name="claude:search" content="Een Nederlandstalig spel om de symbolen en namen van 37 scheikundige elementen uit het hoofd te leren, voor 3 havo. De leerling kiest een modus, beantwoordt 20 vragen op tijd en krijgt punten en een level tot Elemental Master. Ook bekend als elementenquiz of symbolen oefenen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: één kolom; het gevraagde element staat als grote periodiek-systeemtegel in het midden */
+:root{
+  --bg:#eef3fb; --card:#ffffff; --ink:#14213d; --muted:#52607a; --line:#c9d5ea;
+  --accent:#1f4fd1; --accent-ink:#ffffff;
+  --good:#12703c; --good-bg:#d7f4e2; --half:#8a5300; --half-bg:#ffecbd; --bad:#b4232a; --bad-bg:#ffdfe0;
+  --font:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1628; --card:#19233b; --ink:#eef3ff; --muted:#a9b6d3; --line:#324166;
+  --accent:#7ea2ff; --accent-ink:#0b1230;
+  --good:#6fe29d; --good-bg:#123b27; --half:#ffcd5c; --half-bg:#43320a; --bad:#ff9a9d; --bad-bg:#4a1c24; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1628; --card:#19233b; --ink:#eef3ff; --muted:#a9b6d3; --line:#324166;
+  --accent:#7ea2ff; --accent-ink:#0b1230;
+  --good:#6fe29d; --good-bg:#123b27; --half:#ffcd5c; --half-bg:#43320a; --bad:#ff9a9d; --bad-bg:#4a1c24; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.45}
+main{max-width:860px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(2rem,6vw,3rem);margin:0;line-height:1.1}
+h2{font-size:1.35rem;margin:28px 0 12px}
+p{margin:8px 0}
+.muted{color:var(--muted)}
+button{font:inherit;font-weight:bold;cursor:pointer;border-radius:12px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:12px 22px}
+button.second{background:var(--card);color:var(--ink);border-color:var(--line)}
+button:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--card);color:var(--ink);border:3px solid var(--line);padding:18px;font-weight:normal}
+.mode:hover{border-color:var(--accent)}
+.mode b{font-size:1.25rem}
+.mode .ex{font-size:1.5rem;font-weight:bold;color:var(--accent)}
+.hi{font-size:.95rem;color:var(--muted)}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0}
+.tile{border-radius:10px;padding:8px 6px;text-align:center;border:3px solid transparent;color:#14213d;font-size:.82rem;line-height:1.25}
+.tile strong{display:block;font-size:1.9rem;line-height:1.1}
+.l0{background:#aab4c4}.l1{background:#c9bdb4}.l2{background:#eaa57a}.l3{background:#dde4ee}.l4{background:#ffd23f;border-color:#a87800}
+@media (max-width:640px){.ladder{grid-template-columns:1fr}.tile strong{display:inline;font-size:1.1rem;margin-right:8px}}
+.rules{background:var(--card);border-radius:14px;padding:6px 22px;margin-top:28px}
+.rules li{margin:4px 0}
+.hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:1.25rem;font-weight:bold;font-variant-numeric:tabular-nums}
+.bar{height:16px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+.timing{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums}
+.question{text-align:center;margin-top:8px}
+.big{display:flex;align-items:center;justify-content:center;width:min(100%,420px);min-height:220px;margin:12px auto;background:var(--card);border:5px solid var(--ink);border-radius:20px;font-weight:bold;font-size:clamp(2.6rem,9vw,4.2rem);padding:12px;overflow-wrap:anywhere}
+.big.symbol{font-size:clamp(5rem,18vw,8rem)}
+#answer{font:inherit;font-size:2.2rem;text-align:center;width:min(100%,420px);padding:12px;border-radius:14px;border:3px solid var(--accent);background:var(--card);color:var(--ink)}
+#answer.good{border-color:var(--good);background:var(--good-bg)}
+#answer.half{border-color:var(--half);background:var(--half-bg)}
+#answer.bad{border-color:var(--bad);background:var(--bad-bg)}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+#feedback{min-height:92px;margin-top:14px}
+.msg{border-radius:14px;padding:12px;font-size:1.3rem;font-weight:bold}
+.good-t{color:var(--good);background:var(--good-bg)}
+.half-t{color:var(--half);background:var(--half-bg)}
+.bad-t{color:var(--bad);background:var(--bad-bg)}
+.score{font-size:clamp(3rem,10vw,5rem);font-weight:bold;line-height:1;margin:8px 0;font-variant-numeric:tabular-nums}
+.result{text-align:center}
+.result .tile{display:inline-block;min-width:min(100%,320px);padding:16px 24px;font-size:1.5rem;font-weight:bold;margin:10px 0}
+.result .tile strong{display:block;font-size:4rem;margin:0}
+.result .l4{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.result .l4{animation:none}}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+td .tag{display:inline-block;border-radius:8px;padding:2px 10px;font-weight:bold;white-space:nowrap}
+</style>
+
+<main>
+  <section id="menu">
+    <h1>Elemententrainer</h1>
+    <p>Ken jij alle 37 elementen? Kies een modus en word <b>Elemental Master</b>.</p>
+    <h2>Kies je modus</h2>
+    <div class="modes" id="modes"></div>
+    <h2>De vijf levels</h2>
+    <ol class="ladder" id="ladder"></ol>
+    <div class="rules">
+      <h2>Zo werkt het</h2>
+      <ul>
+        <li>Een ronde heeft 20 vragen. Typ je antwoord en druk op Enter.</li>
+        <li>Goed antwoord: <b>100 punten</b> plus een <b>snelheidsbonus van maximaal 100</b>. De bonus loopt in 10 seconden terug naar 0. Daarna mag je nog gewoon antwoorden.</li>
+        <li>Symbool met alleen kleine letters (na in plaats van Na): de helft van de punten.</li>
+        <li>Fout antwoord: 0 punten. Ook andere hoofdletters zijn fout: CO is koolstofmono-oxide, Co is kobalt.</li>
+        <li>Bij namen maken hoofdletters niet uit.</li>
+        <li>Je high score wordt alleen in deze browser op deze laptop bewaard. Op een andere laptop of in een andere browser zie je hem niet.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="hud">
+      <span id="count"></span>
+      <span id="points"></span>
+      <button type="button" class="second" id="quit">Stoppen</button>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="timing"><span id="time"></span><span id="bonus"></span></div>
+    <div class="question">
+      <p class="muted" id="prompt"></p>
+      <div class="big" id="given"></div>
+      <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Jouw antwoord">
+      <div class="actions">
+        <button type="button" id="submit">Controleer</button>
+        <button type="button" class="second" id="skip">Weet ik niet</button>
+      </div>
+      <div id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="end" class="result" hidden>
+    <h1>Ronde klaar!</h1>
+    <p class="muted" id="endMode"></p>
+    <div class="score" id="final"></div>
+    <p id="record"></p>
+    <div id="level"></div>
+    <p id="next"></p>
+    <div class="actions">
+      <button type="button" id="again">Opnieuw spelen</button>
+      <button type="button" class="second" id="home">Andere modus kiezen</button>
+    </div>
+    <h2>Jouw 20 vragen</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>#</th><th>Vraag</th><th>Jouw antwoord</th><th>Juist</th><th>Resultaat</th><th>Punten</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+(function(){
+const ELEMENTS = ("lithium:Li natrium:Na magnesium:Mg aluminium:Al kalium:K calcium:Ca chroom:Cr mangaan:Mn ijzer:Fe kobalt:Co nikkel:Ni koper:Cu zink:Zn zilver:Ag cadmium:Cd tin:Sn barium:Ba platina:Pt goud:Au kwik:Hg lood:Pb uraan:U waterstof:H helium:He koolstof:C stikstof:N zuurstof:O fluor:F neon:Ne silicium:Si fosfor:P zwavel:S chloor:Cl argon:Ar broom:Br jood:I boor:B")
+  .split(" ").map(s => { const [name, sym] = s.split(":"); return {name, sym}; });
+
+const ROUND = 20, BASE = 100, MAXBONUS = 100, BONUS_MS = 10000;
+const MODES = [
+  {id:"naam",    title:"Symbool → naam", ex:"Au = … goud", text:"Je ziet het symbool en typt de naam."},
+  {id:"symbool", title:"Naam → symbool", ex:"goud = … Au", text:"Je ziet de naam en typt het symbool."},
+  {id:"mix",     title:"Gemengd",        ex:"Au ⇄ goud",   text:"Beide soorten door elkaar."}
+];
+// Grenzen van de levels (maximale score is 4000)
+const LEVELS = [
+  {min:0,    sym:"Pb", text:"Je moet iets beter oefenen"},
+  {min:1400, sym:"Fe", text:"Het gaat al best goed"},
+  {min:2000, sym:"Cu", text:"Dit gaat de goede kant op"},
+  {min:2600, sym:"Ag", text:"Wow, dit is top!"},
+  {min:3200, sym:"Au", text:"Elemental Master"}
+];
+
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const memory = {};
+function getHigh(mode){
+  try { const v = localStorage.getItem("elementen-high-" + mode); if (v !== null) return Number(v) || 0; } catch(e){}
+  return memory[mode] || 0;
+}
+function setHigh(mode, v){
+  memory[mode] = v;
+  try { localStorage.setItem("elementen-high-" + mode, String(v)); } catch(e){}
+}
+const levelFor = score => LEVELS.reduce((found, l, i) => score >= l.min ? i : found, 0);
+
+function shuffle(a){
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Beoordeling: "good", "half" of "bad"
+function judge(input, element, ask){
+  const a = input.trim();
+  if (ask === "naam") return a.toLowerCase() === element.name ? "good" : "bad";
+  if (a === element.sym) return "good";
+  if (a === element.sym.toLowerCase()) return "half";
+  return "bad";
+}
+
+let mode, questions, index, score, log, state, startTime, gradedAt, ticker, advance;
+
+function show(id){ ["menu","game","end"].forEach(s => $(s).hidden = s !== id); window.scrollTo(0, 0); }
+function stopTimers(){ clearInterval(ticker); clearTimeout(advance); }
+
+function menu(){
+  stopTimers(); state = "menu";
+  $("modes").replaceChildren(...MODES.map(m => {
+    const b = el("button", undefined, "mode"); b.type = "button";
+    const high = getHigh(m.id);
+    b.append(el("b", m.title), el("span", m.ex, "ex"), el("span", m.text),
+      el("span", high ? "High score: " + high + " (" + LEVELS[levelFor(high)].text + ")" : "Nog geen high score", "hi"));
+    b.addEventListener("click", () => start(m));
+    return b;
+  }));
+  show("menu");
+}
+
+function start(m){
+  stopTimers();
+  mode = m;
+  const picked = shuffle(ELEMENTS.slice()).slice(0, ROUND);
+  const types = m.id === "mix" ? shuffle(picked.map((_, i) => i < ROUND / 2 ? "naam" : "symbool")) : picked.map(() => m.id);
+  questions = picked.map((element, i) => ({element, ask: types[i]}));
+  index = 0; score = 0; log = [];
+  show("game");
+  ask();
+}
+
+function ask(){
+  stopTimers();
+  const q = questions[index];
+  state = "answering";
+  $("count").textContent = "Vraag " + (index + 1) + " van " + ROUND;
+  $("points").textContent = "Score: " + score;
+  $("prompt").textContent = q.ask === "naam" ? "Welke naam hoort bij dit symbool?" : "Wat is het symbool van dit element?";
+  $("given").textContent = q.ask === "naam" ? q.element.sym : q.element.name;
+  $("given").className = "big" + (q.ask === "naam" ? " symbol" : "");
+  const input = $("answer");
+  input.value = ""; input.className = ""; input.readOnly = false;
+  input.placeholder = q.ask === "naam" ? "naam" : "symbool";
+  $("submit").textContent = "Controleer";
+  $("skip").hidden = false;
+  $("feedback").replaceChildren();
+  input.focus();
+  startTime = performance.now();
+  tick();
+  ticker = setInterval(tick, 50);
+}
+
+const bonusAt = ms => Math.round(MAXBONUS * Math.max(0, 1 - ms / BONUS_MS));
+
+function tick(){
+  const ms = performance.now() - startTime;
+  $("fill").style.transform = "scaleX(" + Math.max(0, 1 - ms / BONUS_MS) + ")";
+  $("time").textContent = "Tijd: " + (ms / 1000).toFixed(1).replace(".", ",") + " s";
+  $("bonus").textContent = "Snelheidsbonus: " + bonusAt(ms);
+}
+
+function grade(value){
+  const ms = performance.now() - startTime;
+  clearInterval(ticker);
+  state = "feedback"; gradedAt = performance.now();
+  const q = questions[index];
+  const result = value === null ? "bad" : judge(value, q.element, q.ask);
+  const full = BASE + bonusAt(ms);
+  const pts = result === "good" ? full : result === "half" ? Math.round(full / 2) : 0;
+  const correct = q.ask === "naam" ? q.element.name : q.element.sym;
+  const given = q.ask === "naam" ? q.element.sym : q.element.name;
+  score += pts;
+  log.push({given, correct, answer: value === null ? "" : value.trim(), result, pts});
+  $("points").textContent = "Score: " + score;
+  $("answer").className = result;
+  $("answer").readOnly = true;
+  $("skip").hidden = true;
+  $("submit").textContent = index + 1 < ROUND ? "Volgende" : "Bekijk je score";
+  const text = result === "good" ? "✔ Goed! +" + pts + " punten"
+    : result === "half" ? "◐ Bijna! Let op de hoofdletter: " + correct + ". +" + pts + " punten"
+    : "✘ Fout. " + given + " = " + correct;
+  $("feedback").replaceChildren(el("div", text, "msg " + result + "-t"));
+  // Na goed of half automatisch door; na fout pas na Enter of klik
+  if (result !== "bad") advance = setTimeout(next, result === "good" ? 900 : 2200);
+}
+
+function next(){
+  if (state !== "feedback") return;
+  index++;
+  if (index < ROUND) ask(); else finish();
+}
+
+function finish(){
+  stopTimers(); state = "end";
+  const old = getHigh(mode.id);
+  if (score > old) setHigh(mode.id, score);
+  $("endMode").textContent = "Modus: " + mode.title;
+  $("final").textContent = score + " punten";
+  $("record").textContent = score > old ? "🏆 Nieuwe high score!" : "High score in deze modus: " + old;
+  const i = levelFor(score);
+  const badge = el("div", undefined, "tile l" + i);
+  badge.append(el("strong", LEVELS[i].sym), el("span", LEVELS[i].text));
+  $("level").replaceChildren(badge);
+  const up = LEVELS[i + 1];
+  $("next").textContent = !up ? "Je hebt het hoogste level gehaald."
+    : "Nog " + (up.min - score) + " punten tot “" + up.text + "”.";
+  const labels = {good:"✔ goed", half:"◐ half", bad:"✘ fout"};
+  $("rows").replaceChildren(...log.map((r, n) => {
+    const tr = el("tr");
+    const res = el("td"); res.append(el("span", labels[r.result], "tag " + r.result + "-t"));
+    tr.append(el("td", n + 1), el("td", r.given), el("td", r.answer || "–"), el("td", r.correct), res, el("td", r.pts));
+    return tr;
+  }));
+  show("end");
+  $("again").focus({preventScroll:true});
+}
+
+// Controleer-knop en Enter doen hetzelfde: eerst controleren, daarna door naar de volgende vraag
+function confirmAnswer(){
+  if (state === "answering") {
+    if ($("answer").value.trim() === "") {
+      $("feedback").replaceChildren(el("div", "Typ eerst een antwoord, of klik op “Weet ik niet”.", "msg muted"));
+      $("answer").focus();
+      return;
+    }
+    grade($("answer").value);
+    $("answer").focus();
+  } else if (state === "feedback" && performance.now() - gradedAt > 400) {
+    next();
+  }
+}
+$("submit").addEventListener("click", confirmAnswer);
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing) return;
+  if (e.repeat) { e.preventDefault(); return; } // ingedrukt houden slaat niets over
+  if (state !== "answering" && state !== "feedback") return;
+  if (e.target.tagName === "BUTTON") return;    // een knop met focus klikt zichzelf al
+  e.preventDefault();
+  confirmAnswer();
+});
+$("skip").addEventListener("click", () => { if (state === "answering") { grade(null); $("answer").focus(); } });
+$("quit").addEventListener("click", menu);
+$("again").addEventListener("click", () => start(mode));
+$("home").addEventListener("click", menu);
+
+$("ladder").replaceChildren(...LEVELS.map((l, i) => {
+  const li = el("li", undefined, "tile l" + i);
+  li.append(el("strong", l.sym), el("div", l.text), el("div", i === 0 ? "vanaf 0" : "vanaf " + l.min));
+  return li;
+}));
+menu();
+})();
+</script>
+</body>
+</html>
